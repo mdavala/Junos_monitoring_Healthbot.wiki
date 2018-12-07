@@ -28,13 +28,18 @@ Cool. Lets say your notification is,
 ...             }"""
 
 >>> import yaml
+
 >>> n =yaml.load(notification)
+
 >>> payload = json.dumps(n)
+
 >>> r = requests.post(hb_api_url + '/notification/' + notification['notification-name'] + '/', auth=HTTPBasicAuth(authuser, authpwd), headers=headers, verify=False, data=payload)
+
 >>> print (r)
 
 We will see success response 200 stating that notification is pushed to healthbot. Now we have to commit the configurations.
 >>> r = requests.post(hb_apiurl + '/configuration', auth=HTTPBasicAuth(authuser, authpwd), headers=headers, verify=False)
+
 >>> print (r)
 
 We will get 200 response for successful commit configs. Now we have notification in healthbot and webhook listener in our server. Attach this notification to device groups using GUI.
@@ -54,7 +59,9 @@ and try to post this message as a post request to listener manually.
 message = {'rule': 'interface_statistics', 'device-id': 'LA-1afqw04', 'keys': {'_playbook-name': 'playbook-name', 'interface-name': 'ge-0/0/8', 'sensor': 'sensor_1000_1_3:/junos/system/linecard/interface/traffic/:/interfaces/:PFE', '_instance-id': '["if_Stats"]', 'device': '17.*.*.*'}, 'group': 'LA-Trasfagfan', 'topic': 'external', 'trigger': 'in-traffic', 'message': 'ge-0/0/8 input traffic is above high threshold(4.8e+07 octets)'}
 
 url = "http://*.*.*.*:5000/"
+
 headers = {'Content-Type': 'application/json'}
+
 >>> response = requests.post(url=url, json=message, headers=headers)
 
 You have to see 200 response as response and you will see message printed on listener,
