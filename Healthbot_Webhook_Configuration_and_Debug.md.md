@@ -23,13 +23,15 @@ Cool. Lets say your notification is,
 ...                  "notification-name": "test_webhook",
 ...                  "description": "simple webhook testing from healthbot",
 ...                  "http-post": {
-...                       "url": "http://*.*.*.*:5000/"
+...                       "url": "http://A.B.C.D:5000/"
 ...                   }
 ...             }"""
 
 >>> import yaml
 
 >>> n =yaml.load(notification)
+
+>>> import json
 
 >>> payload = json.dumps(n)
 
@@ -50,15 +52,15 @@ We will get 200 response for successful commit configs. Now we have notification
 5. Save and deploy
 
 Once that is done you have to receive your webhook messages on your listener side. Typical webhook message looks like,
-{'rule': 'interface_statistics', 'device-id': 'LA-1afqw04', 'keys': {'_playbook-name': 'playbook-name', 'interface-name': 'ge-0/0/8', 'sensor': 'sensor_1000_1_3:/junos/system/linecard/interface/traffic/:/interfaces/:PFE', '_instance-id': '["if_Stats"]', 'device': '17.*.*.*'}, 'group': 'LA-Trasfagfan', 'topic': 'external', 'trigger': 'in-traffic', 'message': 'ge-0/0/8 input traffic is above high threshold(4.8e+07 octets)'}
+{'rule': 'interface_statistics', 'device-id': 'LA-1afqw04', 'keys': {'_playbook-name': 'playbook-name', 'interface-name': 'ge-0/0/8', 'sensor': 'sensor_1000_1_3:/junos/system/linecard/interface/traffic/:/interfaces/:PFE', '_instance-id': '["if_Stats"]', 'device': '17.A.B.C'}, 'group': 'LA-Trasfagfan', 'topic': 'external', 'trigger': 'in-traffic', 'message': 'ge-0/0/8 input traffic is above high threshold(4.8e+07 octets)'}
 
 # Debug webhook listener from healthbot manually
 
 If you are not receiving webhook message on your listener side then you may need to check whether any firewall is in between healthbot and listener. Just to debug it more, go to python3 terminal in your healthbot.
 and try to post this message as a post request to listener manually.
-message = {'rule': 'interface_statistics', 'device-id': 'LA-1afqw04', 'keys': {'_playbook-name': 'playbook-name', 'interface-name': 'ge-0/0/8', 'sensor': 'sensor_1000_1_3:/junos/system/linecard/interface/traffic/:/interfaces/:PFE', '_instance-id': '["if_Stats"]', 'device': '17.*.*.*'}, 'group': 'LA-Trasfagfan', 'topic': 'external', 'trigger': 'in-traffic', 'message': 'ge-0/0/8 input traffic is above high threshold(4.8e+07 octets)'}
+message = {'rule': 'interface_statistics', 'device-id': 'LA-1afqw04', 'keys': {'_playbook-name': 'playbook-name', 'interface-name': 'ge-0/0/8', 'sensor': 'sensor_1000_1_3:/junos/system/linecard/interface/traffic/:/interfaces/:PFE', '_instance-id': '["if_Stats"]', 'device': '17.A.B.C'}, 'group': 'LA-Trasfagfan', 'topic': 'external', 'trigger': 'in-traffic', 'message': 'ge-0/0/8 input traffic is above high threshold(4.8e+07 octets)'}
 
-url = "http://*.*.*.*:5000/"
+url = "http://A.B.C.D:5000/"
 
 headers = {'Content-Type': 'application/json'}
 
@@ -66,8 +68,8 @@ headers = {'Content-Type': 'application/json'}
 
 You have to see 200 response as response and you will see message printed on listener,
 webhook
-{'keys': {'device': '17.*.*.*', 'sensor': 'sensor_1000_1_3:/junos/system/linecard/interface/traffic/:/interfaces/:PFE', '_playbook-name': 'playbook-name', 'interface-name': 'ge-0/0/8', '_instance-id': '["if_Stats"]'}, 'trigger': 'in-traffic', 'message': 'ge-0/0/8 input traffic is above high threshold(4.8e+07 octets)', 'group': 'LA-Trasfagfan', 'topic': 'external', 'rule': 'interface_statistics', 'device-id': 'LA-1afqw04'}
-172.*.*.* - - [06/Dec/2018 19:05:12] "POST / HTTP/1.1" 200 -
+{'keys': {'device': '17.A.B.C', 'sensor': 'sensor_1000_1_3:/junos/system/linecard/interface/traffic/:/interfaces/:PFE', '_playbook-name': 'playbook-name', 'interface-name': 'ge-0/0/8', '_instance-id': '["if_Stats"]'}, 'trigger': 'in-traffic', 'message': 'ge-0/0/8 input traffic is above high threshold(4.8e+07 octets)', 'group': 'LA-Trasfagfan', 'topic': 'external', 'rule': 'interface_statistics', 'device-id': 'LA-1afqw04'}
+172.A.B.C - - [06/Dec/2018 19:05:12] "POST / HTTP/1.1" 200 -
 
 If you are getting 400 response here, then there should be fundamental issue with your setup itself. 
 
